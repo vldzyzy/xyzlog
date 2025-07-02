@@ -71,7 +71,9 @@ void MmapAux::CheckAndExpand(size_t new_size) {
   }
   // 二倍扩容
   size_t capacity_to_reserve = capacity_;
-  for (; capacity_to_reserve < new_size; capacity_to_reserve *= 2);
+  while (capacity_to_reserve < new_size) {
+    capacity_to_reserve *= 2;
+  }
   Reserve_(capacity_to_reserve);
 }
 }  // namespace xyzlog

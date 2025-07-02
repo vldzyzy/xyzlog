@@ -4,44 +4,43 @@
 
 
 namespace xyzlog {
-void MmapAux::Mmap_(size_t size) {
+bool MmapAux::Mmap_(size_t size) {
   HANDLE file_handle =
       CreateFileW(path_.wstring().c_str(), GENERIC_READ | GENERIC_WRITE, 0,
                   nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
   if (file_handle == INVALID_HANDLE_VALUE) {
-    perror("CreateFileW");
-    exit(1);
+    return false;
   }
 
   HANDLE mapping_handle = CreateFileMappingW(file_handle, nullptr,
                                              PAGE_READWRITE, 0, size, nullptr);
   if (mapping_handle == nullptr) {
-    perror("mmap");
-    exit(1);
+    return false;
   }
 
   void* data = MapViewOfFile(mapping_handle, FILE_MAP_ALL_ACCESS, 0, 0, size);
   if (!data) {
-    perror("MapViewOfFile");
-    exit(1);
+    return false;
   }
   data_ = data;
 
   CloseHandle(mapping_handle);
   CloseHandle(file_handle);
+  return true;
 }
 
-void MmapAux::Unmap_() {
+bool MmapAux::Unmap_() {
   if (!UnmapViewOfFile(data_)) {
-    perror("UnmapViewOfFile");
-    exit(1);
+    return false;
   }
   data_ = nullptr;
+  return true;
 }
 
-void MmapAux::Sync_() {
+bool MmapAux::Sync() {
   if (!FlushViewOfFile(data_, 0)) {
-    perror("FlushViewOfFile");
+    return false;
   }
+  return true;
 }
 }  // namespace xyzlog
