@@ -10,6 +10,7 @@ class MmapAux {
   ~MmapAux() { Unmap_(); }
 
   MmapAux(MmapAux&&) = delete;
+  MmapAux& operator=(MmapAux&&) = delete;
 
   void Resize(size_t size);
 
@@ -27,6 +28,8 @@ class MmapAux {
 
   size_t Capacity() const;
 
+  bool Sync();
+
  private:
   static constexpr size_t kDefaultCapacity = 512 * 1024;
   static constexpr uint32_t kMagic = 0xdeadbeef;
@@ -38,11 +41,9 @@ class MmapAux {
   };
 
  private:
-  void Mmap_(size_t size);
+  bool Mmap_(size_t size);
 
-  void Unmap_();
-
-  void Sync_();
+  bool Unmap_();
 
   void Reserve_(size_t size);
 
