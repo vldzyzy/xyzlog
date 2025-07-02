@@ -1,16 +1,34 @@
-set(IS_LEARN false)
+# 开启 CTest 支持。这是使用 add_test() 的前提。
+enable_testing()
 
-if(${IS_LEARN})
-    add_executable(test learn.cc)
-else()
-    add_executable(test test.cc)
-endif()
+find_package(GTest CONFIG REQUIRED)
 
-target_include_directories(test PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-)
+# ---------------------------------------------
+# 测试模块: Defer
+# ---------------------------------------------
 
-target_link_libraries(test PRIVATE
+add_executable(test_defer test_defer.cc)
+
+target_link_libraries(test_defer PRIVATE
     project_options
     xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
 )
+
+add_test(NAME DeferTest COMMAND test_defer)
+
+# ---------------------------------------------
+# 测试模块: Space
+# ---------------------------------------------
+
+add_executable(test_space test_space.cc)
+
+target_link_libraries(test_space PRIVATE
+    project_options
+    xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
+)
+
+add_test(NAME SpaceTest COMMAND test_space)
