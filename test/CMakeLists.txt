@@ -1,16 +1,9 @@
-set(IS_LEARN false)
+find_package(fmt CONFIG REQUIRED)
 
-if(${IS_LEARN})
-    add_executable(test learn.cc)
-else()
-    add_executable(test test.cc)
-endif()
-
-target_include_directories(test PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-)
+add_executable(test test.cc)
 
 target_link_libraries(test PRIVATE
     project_options
     xyzlog::xyzlog
+    fmt::fmt
 )
