@@ -30,3 +30,4 @@ endif()
 
 add_subdirectory(xyzlog)
 add_subdirectory(test)
+add_subdirectory(ceshi)
