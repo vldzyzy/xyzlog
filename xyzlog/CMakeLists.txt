@@ -10,9 +10,12 @@ else()
     message(FATAL_ERROR "Unsupported OS.")
 endif()
 
+set(CONTEXT_SRCS context/thread_pool.cc)
+
 set(SRCS 
     ${MMAP_SRCS}
     ${UTIL_SRCS}
+    ${CONTEXT_SRCS}
 )
 
 find_package(fmt CONFIG REQUIRED)
