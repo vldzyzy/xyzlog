@@ -12,7 +12,6 @@
 
 #include "thread_pool.h"
 
-
 namespace xyzlog {
 namespace ctx {
 
@@ -53,9 +52,7 @@ class Executor {
                                     const std::chrono::microseconds& delay,
                                     uint64_t repeat_counts);
 
-    void CancelRepeatedTask(RepeatedTaskId id) {
-      repeated_task_id_set_.erase(id);
-    }
+    void CancelRepeatedTask(RepeatedTaskId id);
 
    private:
     void Run_();
@@ -76,6 +73,7 @@ class Executor {
     ThreadPool threadpool_;
     std::atomic<RepeatedTaskId> repeated_task_id_{1};
     std::unordered_set<RepeatedTaskId> repeated_task_id_set_;
+    std::mutex repeated_task_mutex_;
   };
 
   // 管理所有strand

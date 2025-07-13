@@ -2,7 +2,6 @@
 
 #include "internal_log.h"
 
-
 namespace xyzlog {
 namespace ctx {
 
@@ -59,16 +58,22 @@ void Executor::ExecutorTimer::PostDelayedTask(
 RepeatedTaskId Executor::ExecutorTimer::PostRepeatedTask(
     Task task, const std::chrono::microseconds& delay, uint64_t repeat_counts) {
   RepeatedTaskId id = GetNextRepeatedId();
-  repeated_task_id_set_.insert(id);
+  {
+    std::lock_guard<std::mutex> lock(repeated_task_mutex_);
+    repeated_task_id_set_.insert(id);
+  }
 
   auto func_ptr = std::make_shared<std::function<void(uint64_t)>>();
 
   // 递归的 执行task 并添加自己到 任务队列
   *func_ptr = [task = std::move(task), delay, id, func_ptr,
                this](uint64_t repeat_counts) mutable {
-    if (repeated_task_id_set_.find(id) == repeated_task_id_set_.end() ||
-        repeat_counts <= 0) {
-      return;
+    {
+      std::lock_guard<std::mutex> lock(repeated_task_mutex_);
+      if (repeated_task_id_set_.find(id) == repeated_task_id_set_.end() ||
+          repeat_counts <= 0) {
+        return;
+      }
     }
     task();
     repeat_counts--;
@@ -96,9 +101,14 @@ void Executor::ExecutorTimer::PostTask_(Task task,
   tasks_cv_.notify_one();
 }
 
+void Executor::ExecutorTimer::CancelRepeatedTask(RepeatedTaskId id) {
+  std::lock_guard<std::mutex> lock(repeated_task_mutex_);
+  repeated_task_id_set_.erase(id);
+}
+
 TaskRunnerTag Executor::ExecutorContext::AddTaskRunner(TaskRunnerTag tag) {
   std::lock_guard<std::mutex> lock(task_runner_mutex_);
-  // 用户指定tag，若指定的不可用就 加一试试
+  // 用户指定tag，若指定的不可用就加一，循环
   while (task_runner_map_.find(tag) != task_runner_map_.end()) {
     tag = GetNextRunnerTag();
   }
