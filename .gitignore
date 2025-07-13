@@ -1,8 +1,4 @@
 .vscode
 build
-<<<<<<< HEAD
-learn.cc
-=======
 test
 ceshi
->>>>>>> feature/mmap

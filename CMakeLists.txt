@@ -28,5 +28,9 @@ else()
     target_link_libraries(project_options INTERFACE Threads::Threads)
 endif()
 
+find_package(fmt CONFIG REQUIRED)
+target_link_libraries(project_options INTERFACE fmt::fmt)
+
 add_subdirectory(xyzlog)
 add_subdirectory(test)
+add_subdirectory(ceshi)

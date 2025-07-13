@@ -1,8 +1,8 @@
 find_package(GTest CONFIG REQUIRED)
 
-add_executable(test_threadpool test_threadpool.cc)
+add_executable(test_context test_context.cc)
 
-target_link_libraries(test_threadpool PRIVATE
+target_link_libraries(test_context PRIVATE
     project_options
     xyzlog::xyzlog
     GTest::gtest

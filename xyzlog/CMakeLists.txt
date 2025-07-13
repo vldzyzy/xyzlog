@@ -10,16 +10,13 @@ else()
     message(FATAL_ERROR "Unsupported OS.")
 endif()
 
-set(CONTEXT_SRCS context/thread_pool.cc)
+set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
 
 set(SRCS 
     ${MMAP_SRCS}
     ${UTIL_SRCS}
     ${CONTEXT_SRCS}
 )
-
-find_package(fmt CONFIG REQUIRED)
-
 
 add_library(xyzlog STATIC ${SRCS})
 add_library(xyzlog::xyzlog ALIAS xyzlog)
@@ -30,5 +27,4 @@ target_include_directories(xyzlog PRIVATE
 
 target_link_libraries(xyzlog PRIVATE
     project_options
-    fmt::fmt
 )
