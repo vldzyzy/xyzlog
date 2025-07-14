@@ -1,6 +1,6 @@
 find_package(GTest CONFIG REQUIRED)
 # ---------------------------------------------
-# 测试模块: Space
+# 测试模块: context
 # ---------------------------------------------
 add_executable(test_context test_context.cc)
 
