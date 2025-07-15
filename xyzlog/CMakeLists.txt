@@ -1,5 +1,4 @@
 
-
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(MMAP_SRCS mmap/mmap_aux.cc mmap/mmap_linux.cc)
     set(UTIL_SRCS utils/sys_util_linux.cc utils/sys_util.cc utils/file_util.cc)
@@ -10,9 +9,12 @@ else()
     message(FATAL_ERROR "Unsupported OS.")
 endif()
 
+set(SINK_SRCS sinks/console_sink.cc)
+
 set(SRCS 
     ${MMAP_SRCS}
     ${UTIL_SRCS}
+    ${SINK_SRCS}
 )
 
 find_package(fmt CONFIG REQUIRED)
