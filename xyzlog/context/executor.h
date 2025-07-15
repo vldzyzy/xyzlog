@@ -60,6 +60,7 @@ class Executor {
     void PostTask_(Task task, const std::chrono::microseconds& delay,
                    RepeatedTaskId id);
 
+    void PostRepeatedTask_(Task task, const std::chrono::microseconds& delay, RepeatedTaskId id, uint64_t repeat_counts);
     RepeatedTaskId GetNextRepeatedId() { return repeated_task_id_++; }
 
    private:

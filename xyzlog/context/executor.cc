@@ -63,27 +63,9 @@ RepeatedTaskId Executor::ExecutorTimer::PostRepeatedTask(
     repeated_task_id_set_.insert(id);
   }
 
-  auto func_ptr = std::make_shared<std::function<void(uint64_t)>>();
-
-  // 递归的 执行task 并添加自己到 任务队列
-  *func_ptr = [task = std::move(task), delay, id, func_ptr,
-               this](uint64_t repeat_counts) mutable {
-    {
-      std::lock_guard<std::mutex> lock(repeated_task_mutex_);
-      if (repeated_task_id_set_.find(id) == repeated_task_id_set_.end() ||
-          repeat_counts <= 0) {
-        return;
-      }
-    }
-    task();
-    repeat_counts--;
-    if (repeat_counts) {
-      PostTask_(std::bind(*func_ptr, repeat_counts), delay, id);
-    }
-  };
-
   // 首次提交
-  PostTask_(std::bind(*func_ptr, repeat_counts), delay, id);
+  Task first_task = std::bind(&Executor::ExecutorTimer::PostRepeatedTask_, this, std::move(task), delay, id, repeat_counts);
+  PostTask_(std::move(first_task), delay, id);
 
   return id;
 }
@@ -99,6 +81,23 @@ void Executor::ExecutorTimer::PostTask_(Task task,
     tasks_.push({std::move(task), id, exec_time_point});
   }
   tasks_cv_.notify_one();
+}
+
+// 递归 执行task并提交自己到任务队列
+void Executor::ExecutorTimer::PostRepeatedTask_(Task task, const std::chrono::microseconds& delay, RepeatedTaskId id, uint64_t repeat_counts) {
+  {
+    std::lock_guard<std::mutex> lock(repeated_task_mutex_);
+    if (repeated_task_id_set_.find(id) == repeated_task_id_set_.end() ||
+        repeat_counts <= 0) {
+      return;
+    }
+  }
+  task();
+  repeat_counts--;
+  if (repeat_counts > 0) {
+    Task next_task = std::bind(&Executor::ExecutorTimer::PostRepeatedTask_, this, std::move(task), delay, id, repeat_counts);
+    PostTask_(std::move(next_task), delay, id);
+  }
 }
 
 void Executor::ExecutorTimer::CancelRepeatedTask(RepeatedTaskId id) {
