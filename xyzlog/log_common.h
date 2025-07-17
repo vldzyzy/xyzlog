@@ -24,7 +24,7 @@ template <typename T>
 using remove_cvref_t = typename std::remove_cv_t<typename std::remove_reference_t<T>>;
 
 template <typename T, typename Char = char>
-struct is_convertible_to_basic_format_string : std::integral_constant<bool, std::is_convertible_v<T, fmt::basic_string_view<Char>> || std::is_same_v<remove_cvref_t<T>, fmt::runtime_format_string<Char>> {};
+struct is_convertible_to_basic_format_string : public std::integral_constant<bool, std::is_convertible_v<T, fmt::basic_string_view<Char>> || std::is_same_v<remove_cvref_t<T>, fmt::runtime_format_string<Char>>> {};
 
 template <typename T, typename Char = char>
 constexpr bool is_convertible_to_basic_format_string_v = is_convertible_to_basic_format_string<T, Char>::value;

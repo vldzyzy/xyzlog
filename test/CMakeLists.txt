@@ -32,3 +32,18 @@ target_link_libraries(test_space PRIVATE
 )
 
 add_test(NAME SpaceTest COMMAND test_space)
+
+# ---------------------------------------------
+# 测试模块: context
+# ---------------------------------------------
+
+add_executable(test_cotext test_cotext.cc)
+
+target_link_libraries(test_cotext PRIVATE
+    project_options
+    xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
+)
+
+add_test(NAME ContextTest COMMAND test_cotext)

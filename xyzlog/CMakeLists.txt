@@ -10,15 +10,15 @@ else()
 endif()
 
 set(SINK_SRCS sinks/console_sink.cc)
+set(FORMATTER_SRCS formatter/default_formatter.cc)
 
-set(SRCS 
+set(SRCS
+    log_handle.cc
+    ${FORMATTER_SRCS}
     ${MMAP_SRCS}
     ${UTIL_SRCS}
     ${SINK_SRCS}
 )
-
-find_package(fmt CONFIG REQUIRED)
-
 
 add_library(xyzlog STATIC ${SRCS})
 add_library(xyzlog::xyzlog ALIAS xyzlog)
@@ -29,5 +29,4 @@ target_include_directories(xyzlog PRIVATE
 
 target_link_libraries(xyzlog PRIVATE
     project_options
-    fmt::fmt
 )
