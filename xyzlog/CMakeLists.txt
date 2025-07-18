@@ -9,16 +9,9 @@ else()
     message(FATAL_ERROR "Unsupported OS.")
 endif()
 
-<<<<<<< HEAD
-set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
-
-set(SRCS 
-    ${MMAP_SRCS}
-    ${UTIL_SRCS}
-    ${CONTEXT_SRCS}
-=======
 set(SINK_SRCS sinks/console_sink.cc)
 set(FORMATTER_SRCS formatter/default_formatter.cc)
+set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
 
 set(SRCS
     log_handle.cc
@@ -26,7 +19,7 @@ set(SRCS
     ${MMAP_SRCS}
     ${UTIL_SRCS}
     ${SINK_SRCS}
->>>>>>> feature/loghandle
+    ${CONTEXT_SRCS}
 )
 
 add_library(xyzlog STATIC ${SRCS})
