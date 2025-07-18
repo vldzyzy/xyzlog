@@ -29,7 +29,14 @@ else()
 endif()
 
 find_package(fmt CONFIG REQUIRED)
+<<<<<<< HEAD
 target_link_libraries(project_options INTERFACE fmt::fmt)
+=======
+
+target_link_libraries(project_options INTERFACE
+    fmt::fmt
+)
+>>>>>>> feature/loghandle
 
 add_subdirectory(xyzlog)
 add_subdirectory(test)

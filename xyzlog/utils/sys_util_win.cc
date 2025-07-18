@@ -10,4 +10,13 @@ size_t GetSysPageSize() {
   return info.dwPageSize;
 }
 
+uint64_t GetProcessId() {
+  return static_cast<uint64_t>(GetCurrentProcessId());
+}
+
+uint64_t GetThreadId() {
+  return static_cast<uint64_t>(GetCurrentThreadId());
+}
+
+
 }  // namespace xyzlog
