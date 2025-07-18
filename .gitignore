@@ -2,6 +2,7 @@
 build
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 learn.cc
 =======
 test
@@ -10,3 +11,6 @@ ceshi
 =======
 ceshi
 >>>>>>> feature/space
+=======
+ceshi
+>>>>>>> feature/context
