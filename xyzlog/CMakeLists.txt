@@ -12,6 +12,7 @@ endif()
 set(SINK_SRCS sinks/console_sink.cc)
 set(FORMATTER_SRCS formatter/default_formatter.cc)
 set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
+set(COMPRESS_SRCS compress/zlib_compress.cc compress/zstd_compress.cc)
 
 set(SRCS
     log_handle.cc
@@ -20,7 +21,11 @@ set(SRCS
     ${UTIL_SRCS}
     ${SINK_SRCS}
     ${CONTEXT_SRCS}
+    ${COMPRESS_SRCS}
 )
+
+find_package(ZLIB REQUIRED)
+find_package(zstd CONFIG REQUIRED)
 
 add_library(xyzlog STATIC ${SRCS})
 add_library(xyzlog::xyzlog ALIAS xyzlog)
@@ -31,4 +36,6 @@ target_include_directories(xyzlog PRIVATE
 
 target_link_libraries(xyzlog PRIVATE
     project_options
+    ZLIB::ZLIB
+    zstd::libzstd
 )

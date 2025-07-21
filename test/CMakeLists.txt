@@ -46,3 +46,18 @@ target_link_libraries(test_context PRIVATE
 )
 
 add_test(NAME ContextTest COMMAND test_context)
+
+# ---------------------------------------------
+# 测试模块: compress
+# ---------------------------------------------
+
+add_executable(test_compress test_compress.cc)
+
+target_link_libraries(test_compress PRIVATE
+    project_options
+    xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
+)
+
+add_test(NAME CompressTest COMMAND test_compress)

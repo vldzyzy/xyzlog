@@ -1,0 +1,93 @@
+#include "zstd_compress.h"
+
+#include "internal_log.h"
+
+
+namespace xyzlog {
+namespace compress {
+
+ZstdCompression::ZstdCompression() { ResetStream(); }
+
+size_t ZstdCompression::Compress(const void* input, size_t input_size,
+                                 void* output, size_t output_size) {
+  ZSTD_inBuffer in = {input, input_size, 0};
+  ZSTD_outBuffer out = {output, output_size, 0};
+
+  size_t ret;
+  while (in.pos < in.size) {
+    ret = ZSTD_compressStream2(compress_ctx_.get(), &out, &in, ZSTD_e_flush);
+    if (ZSTD_isError(ret)) {
+      LOG_ERROR("ZSTD_compressStream2 failed: {}", ZSTD_getErrorName(ret));
+      return 0;
+    }
+  }
+
+  return out.pos;
+}
+
+std::string ZstdCompression::Decompress(const void* input, size_t input_size) {
+  if (input_size == 0) {
+    return {};
+  }
+
+  // 初始输出缓冲大小：ZSTD_DStreamOutSize() 通常为 128KB（zstd 推荐输出块大小）
+  std::string output(ZSTD_DStreamOutSize() * 20, '\0');
+
+  ZSTD_inBuffer in = {input, input_size, 0};
+
+  size_t ret;
+  size_t output_used = 0;  // 累加已解压输出长度
+
+  do {
+    // 检查并扩容输出缓冲（如果已用满）
+    if (output_used == output.size()) {
+      size_t old_size = output.size();
+      output.resize(old_size * 2, '\0');
+    }
+
+    ZSTD_outBuffer out = {
+        reinterpret_cast<unsigned char*>(output.data()) + output_used,
+        output.size() - output_used, 0};
+
+    ret = ZSTD_decompressStream(
+        decompress_ctx_.get(), &out,
+        &in);  // ret=0，当前帧完成。ret>0，需要至少ret字节的输出空间。ret<0：错误
+
+    if (ZSTD_isError(ret)) {
+      LOG_ERROR("ZSTD_decompressStream failed: {}", ZSTD_getErrorName(ret));
+      return {};
+    }
+    output_used += out.pos;
+    // 无帧尾部格式的输入，从这里跳出
+    if (ret > 0 && in.pos == in.size && out.pos == 0) {
+      break;
+    }
+
+  } while (in.pos < in.size || ret != 0);  // 输入全部解压 + 帧结束
+
+  output.resize(output_used);
+
+  return output;
+}
+
+size_t ZstdCompression::CompressBound(size_t input_size) {
+  return ZSTD_compressBound(input_size);
+}
+
+void ZstdCompression::ResetStream() {
+  compress_ctx_ =
+      std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter>(ZSTD_createCCtx());
+  size_t ret =
+      ZSTD_CCtx_setParameter(compress_ctx_.get(), ZSTD_c_compressionLevel, 5);
+  if (ZSTD_isError(ret)) {
+    LOG_ERROR("ZSTD_CCtx_setParameter failed: {}", ZSTD_getErrorName(ret));
+    compress_ctx_.reset();
+    return;
+  }
+
+  decompress_ctx_ =
+      std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter>(ZSTD_createDCtx());
+}
+
+}  // namespace compress
+}  // namespace xyzlog
