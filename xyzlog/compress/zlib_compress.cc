@@ -22,8 +22,7 @@ size_t ZlibCompression::Compress(const void* input, size_t input_size,
   compress_stream_->avail_out = static_cast<uInt>(output_size);
 
   int ret;
-  while (compress_stream_->avail_in > 0 &&
-         ret != Z_BUF_ERROR) {  // 还有输入且缓冲区没满
+  do {  // 还有输入且缓冲区没满
     ret = deflate(compress_stream_.get(),
                   Z_SYNC_FLUSH);  // 成功Z_OK, 流状态错误Z_STREAM_ERROR,
                                   // 缓冲区不可用Z_BUFF_ERROR
@@ -31,7 +30,7 @@ size_t ZlibCompression::Compress(const void* input, size_t input_size,
       LOG_ERROR("deflate error: {}", zError(ret));
       return 0;
     }
-  }
+  } while (compress_stream_->avail_in > 0 && ret != Z_BUF_ERROR);
 
   return output_size - compress_stream_->avail_out;
 }
@@ -50,7 +49,7 @@ std::string ZlibCompression::Decompress(const void* input, size_t input_size) {
 
   size_t output_used = 0;
   int ret;
-  while (decompress_stream_->avail_in > 0) {
+  do {
     decompress_stream_->next_out =
         reinterpret_cast<Bytef*>(output.data() + output_used);
     decompress_stream_->avail_out =
@@ -68,30 +67,34 @@ std::string ZlibCompression::Decompress(const void* input, size_t input_size) {
     if (ret == Z_BUF_ERROR || decompress_stream_->avail_out == 0) {
       output.resize(output.size() * 2);
     }
-  }
+  } while (decompress_stream_->avail_in > 0);
 
   output.resize(output_used);
   return output;
 }
 
 void ZlibCompression::ResetStream() {
+  ResetCompressStream();
+  ResetDecompressStream();
+}
+
+void ZlibCompression::ResetCompressStream() {
   // 删除旧的，创建新的
   compress_stream_ =
       std::unique_ptr<z_stream, ZStreamDeflateDeleter>(new z_stream{});
-
-  int32_t ret =
+  int ret =
       deflateInit2(compress_stream_.get(), Z_DEFAULT_COMPRESSION, Z_DEFLATED,
                    MAX_WBITS, MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
   if (ret != Z_OK) {
     LOG_ERROR("deflateInit2 failed: {}", zError(ret));
     compress_stream_.reset();
-    return;
   }
+}
 
+void ZlibCompression::ResetDecompressStream() {
   decompress_stream_ =
       std::unique_ptr<z_stream, ZStreamInflateDeleter>(new z_stream{});
-
-  ret = inflateInit2(decompress_stream_.get(), MAX_WBITS);
+  int ret = inflateInit2(decompress_stream_.get(), MAX_WBITS);
   if (ret != Z_OK) {
     LOG_ERROR("inflateInit2 failed: {}", zError(ret));
     decompress_stream_.reset();

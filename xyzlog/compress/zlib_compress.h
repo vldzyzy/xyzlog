@@ -47,6 +47,10 @@ class ZlibCompression final : public Compression {
 
   void ResetStream() override;
 
+  void ResetCompressStream();
+
+  void ResetDecompressStream();
+
  private:
   std::unique_ptr<z_stream, ZStreamDeflateDeleter> compress_stream_;
   std::unique_ptr<z_stream, ZStreamInflateDeleter> decompress_stream_;

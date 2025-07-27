@@ -36,6 +36,10 @@ class ZstdCompression final : public Compression {
 
   void ResetStream() override;
 
+  void ResetCompressStream();
+
+  void ResetDecompressStream();
+
  private:
   std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter> compress_ctx_;
   std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter> decompress_ctx_;

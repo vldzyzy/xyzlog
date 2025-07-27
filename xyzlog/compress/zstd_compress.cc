@@ -2,7 +2,6 @@
 
 #include "internal_log.h"
 
-
 namespace xyzlog {
 namespace compress {
 
@@ -75,6 +74,11 @@ size_t ZstdCompression::CompressBound(size_t input_size) {
 }
 
 void ZstdCompression::ResetStream() {
+  ResetCompressStream();
+  ResetDecompressStream();
+}
+
+void ZstdCompression::ResetCompressStream() {
   compress_ctx_ =
       std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter>(ZSTD_createCCtx());
   size_t ret =
@@ -82,11 +86,13 @@ void ZstdCompression::ResetStream() {
   if (ZSTD_isError(ret)) {
     LOG_ERROR("ZSTD_CCtx_setParameter failed: {}", ZSTD_getErrorName(ret));
     compress_ctx_.reset();
-    return;
   }
+}
 
+void ZstdCompression::ResetDecompressStream() {
   decompress_ctx_ =
       std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter>(ZSTD_createDCtx());
+  // Zstd解压缩上下文通常不需要额外参数设置
 }
 
 }  // namespace compress
