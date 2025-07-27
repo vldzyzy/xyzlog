@@ -61,3 +61,18 @@ target_link_libraries(test_compress PRIVATE
 )
 
 add_test(NAME CompressTest COMMAND test_compress)
+
+# ---------------------------------------------
+# 测试模块: crypto
+# ---------------------------------------------
+
+add_executable(test_crypto test_crypto.cc)
+
+target_link_libraries(test_crypto PRIVATE
+    project_options
+    xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
+)
+
+add_test(NAME CryptoTest COMMAND test_crypto)

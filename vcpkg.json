@@ -2,6 +2,7 @@
   "dependencies": [
     "fmt",
     "gtest",
+    "openssl",
     "zlib",
     "zstd"
   ]

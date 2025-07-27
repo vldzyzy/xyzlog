@@ -13,6 +13,7 @@ set(SINK_SRCS sinks/console_sink.cc)
 set(FORMATTER_SRCS formatter/default_formatter.cc)
 set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
 set(COMPRESS_SRCS compress/zlib_compress.cc compress/zstd_compress.cc)
+set(CRYPTO_SRCS crypto/crypto_common.cc crypto/ecdh_key.cc crypto/kdf.cc crypto/aes_crypter.cc)
 
 set(SRCS
     log_handle.cc
@@ -22,10 +23,12 @@ set(SRCS
     ${SINK_SRCS}
     ${CONTEXT_SRCS}
     ${COMPRESS_SRCS}
+    ${CRYPTO_SRCS}
 )
 
 find_package(ZLIB REQUIRED)
 find_package(zstd CONFIG REQUIRED)
+find_package(OpenSSL REQUIRED)
 
 add_library(xyzlog STATIC ${SRCS})
 add_library(xyzlog::xyzlog ALIAS xyzlog)
@@ -38,4 +41,5 @@ target_link_libraries(xyzlog PRIVATE
     project_options
     ZLIB::ZLIB
     zstd::libzstd
+    OpenSSL::Crypto
 )
