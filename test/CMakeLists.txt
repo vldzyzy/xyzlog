@@ -76,3 +76,22 @@ target_link_libraries(test_crypto PRIVATE
 )
 
 add_test(NAME CryptoTest COMMAND test_crypto)
+
+# ---------------------------------------------
+# 测试模块: protobuf
+# ---------------------------------------------
+
+add_executable(test_protobuf test_protobuf.cc)
+
+target_link_libraries(test_protobuf PRIVATE
+    project_options
+    xyzlog::xyzlog
+    GTest::gtest
+    GTest::gtest_main
+)
+
+target_include_directories(test_protobuf PRIVATE
+    ${CMAKE_BINARY_DIR}/xyzlog/protobuf
+)
+
+add_test(NAME ProtobufTest COMMAND test_protobuf)

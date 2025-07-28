@@ -1,4 +1,3 @@
-
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(MMAP_SRCS mmap/mmap_aux.cc mmap/mmap_linux.cc)
     set(UTIL_SRCS utils/sys_util_linux.cc utils/sys_util.cc utils/file_util.cc)
@@ -29,12 +28,18 @@ set(SRCS
 find_package(ZLIB REQUIRED)
 find_package(zstd CONFIG REQUIRED)
 find_package(OpenSSL REQUIRED)
+find_package(protobuf CONFIG REQUIRED)
 
 add_library(xyzlog STATIC ${SRCS})
 add_library(xyzlog::xyzlog ALIAS xyzlog)
 
+protobuf_generate(
+    TARGET xyzlog
+    PROTOS proto/effective_msg.proto
+)
+
 target_include_directories(xyzlog PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}
 )
 
 target_link_libraries(xyzlog PRIVATE
@@ -42,4 +47,5 @@ target_link_libraries(xyzlog PRIVATE
     ZLIB::ZLIB
     zstd::libzstd
     OpenSSL::Crypto
+    protobuf::libprotobuf
 )

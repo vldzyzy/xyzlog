@@ -4,6 +4,7 @@
     "gtest",
     "openssl",
     "zlib",
-    "zstd"
+    "zstd",
+    "protobuf"
   ]
 }
