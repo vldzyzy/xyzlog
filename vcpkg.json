@@ -2,7 +2,9 @@
   "dependencies": [
     "fmt",
     "gtest",
+    "openssl",
     "zlib",
-    "zstd"
+    "zstd",
+    "protobuf"
   ]
 }

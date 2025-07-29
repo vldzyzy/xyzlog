@@ -5,7 +5,7 @@
 namespace xyzlog {
 size_t GetSysPageSize();
 
-uint64_t GetProcessId();
+uint32_t GetProcessId();
 
-uint64_t GetThreadId();
+uint32_t GetThreadId();
 }
