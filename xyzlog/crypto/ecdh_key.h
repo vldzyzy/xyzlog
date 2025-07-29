@@ -2,7 +2,7 @@
 #include <optional>
 
 #include "crypto_common.h"
-
+#include <openssl/evp.h>
 
 namespace xyzlog {
 namespace crypto {

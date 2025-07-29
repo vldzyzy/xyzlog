@@ -1,11 +1,11 @@
 #include "ecdh_key.h"
 
 #include <openssl/core_names.h>
+#include <openssl/ec.h>
 #include <openssl/err.h>
 #include <openssl/x509.h>
 
 #include "internal_log.h"
-
 
 namespace xyzlog {
 namespace crypto {

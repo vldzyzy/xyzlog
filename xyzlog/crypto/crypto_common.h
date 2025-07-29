@@ -1,12 +1,8 @@
 #pragma once
 
-#include <openssl/ec.h>
-#include <openssl/evp.h>
-
 #include <memory>
 #include <string>
 #include <vector>
-
 
 namespace xyzlog {
 namespace crypto {

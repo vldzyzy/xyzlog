@@ -1,8 +1,6 @@
 #pragma once
 
 #include "crypter.h"
-#include "crypto_common.h"
-
 
 namespace xyzlog {
 namespace crypto {

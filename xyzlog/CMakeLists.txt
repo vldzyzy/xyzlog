@@ -9,7 +9,7 @@ else()
 endif()
 
 set(SINK_SRCS sinks/console_sink.cc)
-set(FORMATTER_SRCS formatter/default_formatter.cc)
+set(FORMATTER_SRCS formatter/default_formatter.cc formatter/effective_formatter.cc)
 set(CONTEXT_SRCS context/thread_pool.cc context/executor.cc context/context.cc)
 set(COMPRESS_SRCS compress/zlib_compress.cc compress/zstd_compress.cc)
 set(CRYPTO_SRCS crypto/crypto_common.cc crypto/ecdh_key.cc crypto/kdf.cc crypto/aes_crypter.cc)

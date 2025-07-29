@@ -1,10 +1,10 @@
 #include "aes_crypter.h"
 
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/rand.h>
 
 #include <stdexcept>
-
 
 namespace xyzlog {
 namespace crypto {
