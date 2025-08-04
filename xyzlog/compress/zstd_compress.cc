@@ -5,9 +5,26 @@
 namespace xyzlog {
 namespace compress {
 
-ZstdCompression::ZstdCompression() { ResetStream(); }
+void ZstdCompressor::Init(Mode modes) {
+  if ((modes & Mode::kCompress) != Mode::None) {
+    enable_compress_ = true;
+    compress_ctx_ =
+    std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter>(ZSTD_createCCtx());
+    size_t ret =
+        ZSTD_CCtx_setParameter(compress_ctx_.get(), ZSTD_c_compressionLevel, 5);
+    if (ZSTD_isError(ret)) {
+      LOG_ERROR("ZSTD_CCtx_setParameter failed: {}", ZSTD_getErrorName(ret));
+      compress_ctx_.reset();
+    }
+  }
+  if ((modes & Mode::kDecompress) != Mode::None) {
+    enable_decompress_ = true;
+    decompress_ctx_ =
+        std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter>(ZSTD_createDCtx());
+  }
+}
 
-size_t ZstdCompression::Compress(const void* input, size_t input_size,
+size_t ZstdCompressor::Compress(const void* input, size_t input_size,
                                  void* output, size_t output_size) {
   ZSTD_inBuffer in = {input, input_size, 0};
   ZSTD_outBuffer out = {output, output_size, 0};
@@ -24,7 +41,7 @@ size_t ZstdCompression::Compress(const void* input, size_t input_size,
   return out.pos;
 }
 
-std::string ZstdCompression::Decompress(const void* input, size_t input_size) {
+std::string ZstdCompressor::Decompress(const void* input, size_t input_size) {
   if (input_size == 0) {
     return {};
   }
@@ -69,30 +86,20 @@ std::string ZstdCompression::Decompress(const void* input, size_t input_size) {
   return output;
 }
 
-size_t ZstdCompression::CompressBound(size_t input_size) {
+size_t ZstdCompressor::CompressBound(size_t input_size) {
   return ZSTD_compressBound(input_size);
 }
 
-void ZstdCompression::ResetStream() {
-  ResetCompressStream();
-  ResetDecompressStream();
-}
-
-void ZstdCompression::ResetCompressStream() {
-  compress_ctx_ =
-      std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter>(ZSTD_createCCtx());
-  size_t ret =
-      ZSTD_CCtx_setParameter(compress_ctx_.get(), ZSTD_c_compressionLevel, 5);
-  if (ZSTD_isError(ret)) {
-    LOG_ERROR("ZSTD_CCtx_setParameter failed: {}", ZSTD_getErrorName(ret));
-    compress_ctx_.reset();
+void ZstdCompressor::ResetCompress() {
+  if (enable_compress_) {
+    ZSTD_CCtx_reset(compress_ctx_.get(), ZSTD_reset_session_only);
   }
 }
 
-void ZstdCompression::ResetDecompressStream() {
-  decompress_ctx_ =
-      std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter>(ZSTD_createDCtx());
-  // Zstd解压缩上下文通常不需要额外参数设置
+void ZstdCompressor::ResetDecompress() {
+  if (enable_decompress_) {
+    ZSTD_DCtx_reset(decompress_ctx_.get(), ZSTD_reset_session_only);
+  }
 }
 
 }  // namespace compress

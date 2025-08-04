@@ -31,7 +31,7 @@ class MmapAux {
   bool Sync();
 
  private:
-  static constexpr size_t kDefaultCapacity = 512 * 1024;
+  static constexpr size_t kDefaultCapacity = 401 * 1024 * 1024;
   static constexpr uint32_t kMagic = 0xdeadbeef;
 
   // 标记 + 当前数据大小
@@ -49,7 +49,7 @@ class MmapAux {
 
   static size_t GetAlignedCapacity_(size_t size);
 
-  void CheckAndExpand(size_t new_size);
+  void CheckAndExpand_(size_t new_size);
 
  private:
   fpath path_;

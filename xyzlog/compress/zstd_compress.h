@@ -17,13 +17,15 @@ struct ZstdDCtxDeleter {
   void operator()(ZSTD_DCtx* ctx) { ZSTD_freeDCtx(ctx); }
 };
 
-class ZstdCompression final : public Compression {
+class ZstdCompressor final : public Compressor {
  public:
-  ZstdCompression();
-  ~ZstdCompression() override = default;
+  ZstdCompressor() = default;
+  ~ZstdCompressor() override = default;
 
-  ZstdCompression(ZstdCompression&& other) = default;
-  ZstdCompression& operator=(ZstdCompression&& other) = default;
+  ZstdCompressor(ZstdCompressor&& other) = default;
+  ZstdCompressor& operator=(ZstdCompressor&& other) = default;
+
+  void Init(Mode modes) override;
 
   // 返回压缩后的大小
   size_t Compress(const void* input, size_t input_size, void* output,
@@ -34,13 +36,13 @@ class ZstdCompression final : public Compression {
 
   std::string Decompress(const void* data, size_t size) override;
 
-  void ResetStream() override;
+  void ResetCompress() override;
 
-  void ResetCompressStream();
-
-  void ResetDecompressStream();
+  void ResetDecompress() override;
 
  private:
+  bool enable_compress_{false};
+  bool enable_decompress_{false};
   std::unique_ptr<ZSTD_CCtx, ZstdCCtxDeleter> compress_ctx_;
   std::unique_ptr<ZSTD_DCtx, ZstdDCtxDeleter> decompress_ctx_;
 };

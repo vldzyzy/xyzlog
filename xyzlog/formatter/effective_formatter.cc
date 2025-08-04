@@ -3,7 +3,7 @@
 #include <fmt/chrono.h>
 #include <fmt/format.h>
 
-#include "protobuf/effective_msg.pb.h"
+#include "effective_msg.pb.h"
 #include "utils/sys_util.h"
 
 
