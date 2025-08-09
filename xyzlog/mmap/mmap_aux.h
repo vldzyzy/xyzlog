@@ -31,7 +31,7 @@ class MmapAux {
   bool Sync();
 
  private:
-  static constexpr size_t kDefaultCapacity = 401 * 1024 * 1024;
+  static constexpr size_t kDefaultCapacity = 512 * 1024;
   static constexpr uint32_t kMagic = 0xdeadbeef;
 
   // 标记 + 当前数据大小

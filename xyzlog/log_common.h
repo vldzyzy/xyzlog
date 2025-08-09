@@ -49,11 +49,11 @@ constexpr bool is_convertible_to_any_format_string_v =
 
 enum class LogLevel {
   kTrace = LOGGER_LEVEL_TRACE,
-  KDebug = LOGGER_LEVEL_DEBUG,
+  kDebug = LOGGER_LEVEL_DEBUG,
   kInfo = LOGGER_LEVEL_INFO,
   kWarn = LOGGER_LEVEL_WARN,
   kError = LOGGER_LEVEL_ERROR,
-  KFatal = LOGGER_LEVEL_CRITICAL,
+  kFatal = LOGGER_LEVEL_CRITICAL,
   kOff = LOGGER_LEVEL_OFF
 };
 

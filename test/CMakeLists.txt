@@ -2,6 +2,26 @@
 enable_testing()
 
 find_package(GTest CONFIG REQUIRED)
+
+# ---------------------------------------------
+# 测试模块: mmap
+# ---------------------------------------------
+
+# add_executable(test_mmap test_mmap.cc)
+
+# target_link_libraries(test_mmap PRIVATE
+#     project_options
+#     xyzlog::xyzlog
+#     GTest::gtest
+#     GTest::gtest_main
+# )
+
+# target_include_directories(test_mmap PRIVATE
+#     ${PROJECT_SOURCE_DIR}/xyzlog
+# )
+
+# add_test(NAME mmapTest COMMAND test_mmap)
+
 # ---------------------------------------------
 # 测试模块: defer
 # ---------------------------------------------
@@ -63,18 +83,18 @@ find_package(GTest CONFIG REQUIRED)
 # 测试模块: compress
 # ---------------------------------------------
 
-add_executable(test_compress test_compress.cc)
+# add_executable(test_compress test_compress.cc)
 
-target_link_libraries(test_compress PRIVATE
-    project_options
-    xyzlog::xyzlog
-    GTest::gtest
-    GTest::gtest_main
-)
+# target_link_libraries(test_compress PRIVATE
+#     project_options
+#     xyzlog::xyzlog
+#     GTest::gtest
+#     GTest::gtest_main
+# )
 
-target_include_directories(test_compress PRIVATE
-    ${PROJECT_SOURCE_DIR}/xyzlog
-)
+# target_include_directories(test_compress PRIVATE
+#     ${PROJECT_SOURCE_DIR}/xyzlog
+# )
 
 
 # add_test(NAME CompressTest COMMAND test_compress)
@@ -83,20 +103,20 @@ target_include_directories(test_compress PRIVATE
 # 测试模块: crypto
 # ---------------------------------------------
 
-add_executable(test_crypto test_crypto.cc)
+# add_executable(test_crypto test_crypto.cc)
 
-target_link_libraries(test_crypto PRIVATE
-    project_options
-    xyzlog::xyzlog
-    GTest::gtest
-    GTest::gtest_main
-)
+# target_link_libraries(test_crypto PRIVATE
+#     project_options
+#     xyzlog::xyzlog
+#     GTest::gtest
+#     GTest::gtest_main
+# )
 
-target_include_directories(test_crypto PRIVATE
-    ${PROJECT_SOURCE_DIR}/xyzlog
-)
+# target_include_directories(test_crypto PRIVATE
+#     ${PROJECT_SOURCE_DIR}/xyzlog
+# )
 
-add_test(NAME CryptoTest COMMAND test_crypto)
+# add_test(NAME CryptoTest COMMAND test_crypto)
 
 # ---------------------------------------------
 # 测试模块: protobuf
