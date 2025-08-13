@@ -1,6 +1,7 @@
 #include "log_handle.h"
 
 #include "sinks/sink.h"
+#include <iterator>
 
 
 namespace xyzlog {
@@ -15,10 +16,19 @@ void LogHandle::SetLevel(LogLevel level) { level_.store(level); }
 
 LogLevel LogHandle::GetLevel() const { return level_.load(); }
 
-void LogHandle::Log(LogLevel level, SourceLocation loc, StringView message) {
+void LogHandle::Log_(LogLevel level, SourceLocation loc, fmt::string_view fmt, fmt::format_args args) {
   if (ShouldLog_(level)) {
-    LogMsg msg(loc, level, message);
-    Log_(msg);
+    fmt::memory_buffer buffer;
+    fmt::vformat_to(std::back_inserter(buffer), fmt, args);
+
+    LogMsg msg(loc, level, StringView(buffer.data(), buffer.size()));
+    SinkIt_(msg);
+  }
+}
+
+void LogHandle::Flush() {
+  for (auto& sink : sinks_) {
+    sink->Flush();
   }
 }
 
@@ -26,7 +36,7 @@ bool LogHandle::ShouldLog_(LogLevel level) const noexcept {
   return level >= level_ && !sinks_.empty();
 }
 
-void LogHandle::Log_(const LogMsg& msg) {
+void LogHandle::SinkIt_(const LogMsg& msg) {
   for (auto& sink : sinks_) {
     sink->Log(msg);
   }

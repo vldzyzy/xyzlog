@@ -3,6 +3,7 @@
 #include <openssl/core_names.h>
 #include <openssl/ec.h>
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/param_build.h>
 
 #include <cassert>
@@ -12,7 +13,13 @@
 namespace xyzlog {
 namespace crypto {
 
-EcdhKey::EcdhKey() {
+class EcdhKey::EvpPKeyImpl {
+  public:
+      std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> pkey_{nullptr,
+                                                            &EVP_PKEY_free};
+};
+
+EcdhKey::EcdhKey() : pimpl_(std::make_unique<EvpPKeyImpl>()) {
   // 创建密钥生成上下文
   auto pkey_ctx = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>(
       EVP_PKEY_CTX_new_from_name(nullptr, "EC", nullptr), &EVP_PKEY_CTX_free);
@@ -35,11 +42,11 @@ EcdhKey::EcdhKey() {
   if (EVP_PKEY_generate(pkey_ctx.get(), &raw_pkey) <= 0) {
     ThrowOpensslError("EVP_PKEY_generate failed");
   }
-  pkey_.reset(raw_pkey);
+  pimpl_->pkey_.reset(raw_pkey);
 }
 
 EcdhKey::EcdhKey(const CryptoBuffer& private_key,
-                 const CryptoBuffer& public_key) {
+                 const CryptoBuffer& public_key) : pimpl_(std::make_unique<EvpPKeyImpl>()) {
   if (private_key.size() != kPrivateKeySize) {
     ThrowOpensslError("Invalid private key length");
   }
@@ -60,41 +67,41 @@ EcdhKey::EcdhKey(const CryptoBuffer& private_key,
       !OSSL_PARAM_BLD_push_BN(param_bld.get(), OSSL_PKEY_PARAM_PRIV_KEY, bn_priv.get()) ||
       !OSSL_PARAM_BLD_push_octet_string(param_bld.get(), OSSL_PKEY_PARAM_PUB_KEY,
                                         public_key.data(), public_key.size())) {
-    ERR_print_errors_fp(stderr);
     ThrowOpensslError("OSSL_PARAM_BLD failed");
   }
 
   auto params = std::unique_ptr<OSSL_PARAM, decltype(&OSSL_PARAM_free)>(
       OSSL_PARAM_BLD_to_param(param_bld.get()), &OSSL_PARAM_free);
   if (!params) {
-    ERR_print_errors_fp(stderr);
     ThrowOpensslError("OSSL_PARAM_BLD_to_param failed");
   }
 
   auto ctx = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>(
       EVP_PKEY_CTX_new_from_name(nullptr, "EC", nullptr), &EVP_PKEY_CTX_free);
   if (!ctx || EVP_PKEY_fromdata_init(ctx.get()) <= 0) {
-    ERR_print_errors_fp(stderr);
     ThrowOpensslError("EVP_PKEY_fromdata_init failed");
   }
 
   EVP_PKEY* raw_pkey = nullptr;
   if (EVP_PKEY_fromdata(ctx.get(), &raw_pkey, EVP_PKEY_KEYPAIR, params.get()) <= 0) {
-    ERR_print_errors_fp(stderr);
     ThrowOpensslError("EVP_PKEY_fromdata failed");
   }
 
-  pkey_.reset(raw_pkey);
+  pimpl_->pkey_.reset(raw_pkey);
 }
 
+EcdhKey::~EcdhKey() = default;
+
+EcdhKey::EcdhKey(EcdhKey&&) noexcept = default;
+EcdhKey& EcdhKey::operator=(EcdhKey&&) noexcept = default;
 
 CryptoBuffer EcdhKey::ExportPrivateKey() const {
-  if (!pkey_) {
+  if (!pimpl_->pkey_) {
     LOG_ERROR("Invalid EVP_PKEY, cannot export raw private key");
     return {};
   }
   BIGNUM* bn_priv = nullptr;
-  if (EVP_PKEY_get_bn_param(pkey_.get(), OSSL_PKEY_PARAM_PRIV_KEY, &bn_priv) <=
+  if (EVP_PKEY_get_bn_param(pimpl_->pkey_.get(), OSSL_PKEY_PARAM_PRIV_KEY, &bn_priv) <=
       0) {
     ERR_print_errors_fp(stderr);
     return {};
@@ -111,18 +118,18 @@ CryptoBuffer EcdhKey::ExportPrivateKey() const {
 }
 
 CryptoBuffer EcdhKey::ExportPublicKey() const {
-  if (!pkey_) {
+  if (!pimpl_->pkey_) {
     LOG_ERROR("Invalid EVP_PKEY, cannot export public key");
     return {};
   }
   size_t pub_len = 0;
-  if (!EVP_PKEY_get_octet_string_param(pkey_.get(), OSSL_PKEY_PARAM_PUB_KEY,
+  if (!EVP_PKEY_get_octet_string_param(pimpl_->pkey_.get(), OSSL_PKEY_PARAM_PUB_KEY,
                                        nullptr, 0, &pub_len)) {
     ERR_print_errors_fp(stderr);
     return {};
   }
   CryptoBuffer result(pub_len);
-  if (!EVP_PKEY_get_octet_string_param(pkey_.get(), OSSL_PKEY_PARAM_PUB_KEY,
+  if (!EVP_PKEY_get_octet_string_param(pimpl_->pkey_.get(), OSSL_PKEY_PARAM_PUB_KEY,
                                        result.data(), pub_len, nullptr)) {
     ERR_print_errors_fp(stderr);
     return {};
@@ -131,7 +138,7 @@ CryptoBuffer EcdhKey::ExportPublicKey() const {
 }
 
 CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
-  if (!pkey_ || peer_key.empty()) {
+  if (!pimpl_->pkey_ || peer_key.empty()) {
     LOG_ERROR("Invalid local or peer key");
     return {};
   }
@@ -142,7 +149,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
       !OSSL_PARAM_BLD_push_octet_string(param_bld.get(), OSSL_PKEY_PARAM_PUB_KEY,
                                         peer_key.data(), peer_key.size())) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("OSSL_PARAM_BLD failed for peer key");
     return {};
   }
 
@@ -150,7 +156,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
       OSSL_PARAM_BLD_to_param(param_bld.get()), &OSSL_PARAM_free);
   if (!params) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("OSSL_PARAM_BLD_to_param failed");
     return {};
   }
 
@@ -158,7 +163,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
       EVP_PKEY_CTX_new_from_name(nullptr, "EC", nullptr), &EVP_PKEY_CTX_free);
   if (!ctx || EVP_PKEY_fromdata_init(ctx.get()) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_fromdata_init failed");
     return {};
   }
 
@@ -166,7 +170,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
   EVP_PKEY* peer_pkey = nullptr;
   if (EVP_PKEY_fromdata(ctx.get(), &peer_pkey, EVP_PKEY_PUBLIC_KEY, params.get()) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_fromdata failed for peer key");
     return {};
   }
   auto peer_pkey_guard = std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)>(
@@ -174,17 +177,15 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
 
   // 创建派生上下文
   auto derive_ctx = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>(
-      EVP_PKEY_CTX_new(pkey_.get(), nullptr), &EVP_PKEY_CTX_free);
+      EVP_PKEY_CTX_new(pimpl_->pkey_.get(), nullptr), &EVP_PKEY_CTX_free);
   if (!derive_ctx || EVP_PKEY_derive_init(derive_ctx.get()) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_derive_init failed");
     return {};
   }
 
   // 设置对方公钥
   if (EVP_PKEY_derive_set_peer(derive_ctx.get(), peer_pkey) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_derive_set_peer failed");
     return {};
   }
 
@@ -192,7 +193,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
   size_t shared_len = 0;
   if (EVP_PKEY_derive(derive_ctx.get(), nullptr, &shared_len) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_derive failed (length query)");
     return {};
   }
 
@@ -200,7 +200,6 @@ CryptoBuffer EcdhKey::DeriveSharedSecret(const CryptoBuffer& peer_key) const {
   CryptoBuffer shared(shared_len);
   if (EVP_PKEY_derive(derive_ctx.get(), shared.data(), &shared_len) <= 0) {
     ERR_print_errors_fp(stderr);
-    LOG_ERROR("EVP_PKEY_derive failed");
     return {};
   }
 

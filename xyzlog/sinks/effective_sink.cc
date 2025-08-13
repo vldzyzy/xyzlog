@@ -24,9 +24,9 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
                              std::chrono::seconds clean_interval,
                              kilobytes single_file_size,
                              kilobytes total_file_size)
-    : log_directory_(directory),
-      log_filename_prefix_(filename_prefix),
-      server_pub_key_(server_pub_key),
+    : log_directory_(std::move(directory)),
+      log_filename_prefix_(std::move(filename_prefix)),
+      server_pub_key_(std::move(server_pub_key)),
       clean_interval_(clean_interval),
       single_file_size_(single_file_size),
       total_file_size_(total_file_size) {
@@ -77,6 +77,7 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
   // 运行到这里，之前的缓存已经全部写入了，并携带正确公钥。开始设置新的公钥。
   primary_cache_->Clear();
   secondary_cache_->Clear();
+  // 公钥存储在缓存头部
   primary_cache_->Push(client_pub_key_.data(), client_pub_key_.size());
   secondary_cache_->Push(client_pub_key_.data(), client_pub_key_.size());
 

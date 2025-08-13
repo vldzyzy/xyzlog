@@ -31,6 +31,9 @@ class ZstdCompressor final : public Compressor {
   size_t Compress(const void* input, size_t input_size, void* output,
                   size_t output_size) override;
 
+  // 压缩结束，添加帧尾标记，返回本次写入output的数据的长度
+  size_t FinishCompress(void* output);
+
   // 返回估算的压缩大小，是一个上限
   size_t CompressBound(size_t input_size) override;
 
