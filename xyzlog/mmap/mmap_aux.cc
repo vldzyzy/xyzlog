@@ -20,7 +20,7 @@ MmapAux::MmapAux(fpath file_path) : path_(file_path) {
 
 void MmapAux::Push(const void* data, size_t size) {
   size_t new_size = Size() + size;
-  CheckAndExpand(new_size);
+  CheckAndExpand_(new_size);
   memcpy(Data() + Size(), data, size);
   header_->size = new_size;
 }
@@ -64,7 +64,7 @@ size_t MmapAux::GetAlignedCapacity_(size_t size) {
   return (size + page_size - 1) / page_size * page_size;
 }
 
-void MmapAux::CheckAndExpand(size_t new_size) {
+void MmapAux::CheckAndExpand_(size_t new_size) {
   new_size = new_size + sizeof(Header);
   if (new_size <= capacity_) {
     return;

@@ -9,7 +9,7 @@
 namespace xyzlog {
 namespace crypto {
 
-std::optional<CryptoBuffer> Hkdf(const CryptoBuffer& ikm,
+CryptoBuffer Hkdf(const CryptoBuffer& ikm,
                                  const CryptoBuffer& salt,
                                  const CryptoBuffer& info, size_t output_len,
                                  const char* digest_name) {
@@ -17,14 +17,14 @@ std::optional<CryptoBuffer> Hkdf(const CryptoBuffer& ikm,
       EVP_KDF_fetch(nullptr, "HKDF", nullptr), &EVP_KDF_free);
   if (!kdf) {
     ERR_print_errors_fp(stderr);
-    return std::nullopt;
+    return {};
   }
 
   auto kdf_ctx = std::unique_ptr<EVP_KDF_CTX, decltype(&EVP_KDF_CTX_free)>(
       EVP_KDF_CTX_new(kdf.get()), &EVP_KDF_CTX_free);
   if (!kdf_ctx) {
     ERR_print_errors_fp(stderr);
-    return std::nullopt;
+    return {};
   }
 
   OSSL_PARAM params[] = {
@@ -47,7 +47,7 @@ std::optional<CryptoBuffer> Hkdf(const CryptoBuffer& ikm,
   if (EVP_KDF_derive(kdf_ctx.get(), derived_key.data(), derived_key.size(),
                      params) <= 0) {
     ERR_print_errors_fp(stderr);
-    return std::nullopt;
+    return {};
   }
   return derived_key;
 }

@@ -1,10 +1,12 @@
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <vector>
 
 #include "log_common.h"
 #include "log_msg.h"
+
 
 namespace xyzlog {
 

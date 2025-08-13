@@ -88,7 +88,7 @@ void Executor::ExecutorTimer::PostRepeatedTask_(Task task, const std::chrono::mi
   {
     std::lock_guard<std::mutex> lock(repeated_task_mutex_);
     if (repeated_task_id_set_.find(id) == repeated_task_id_set_.end() ||
-        repeat_counts <= 0) {
+        repeat_counts == 0) {
       return;
     }
   }

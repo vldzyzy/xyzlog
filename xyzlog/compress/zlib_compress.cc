@@ -7,9 +7,35 @@
 namespace xyzlog {
 namespace compress {
 
-ZlibCompression::ZlibCompression() { ResetStream(); }
+void ZlibCompressor::Init(Mode modes) {
+  if ((modes & Mode::kCompress) != Mode::None) {
 
-size_t ZlibCompression::Compress(const void* input, size_t input_size,
+    enable_compress_ = true;
+    // 删除旧的，创建新的
+    compress_stream_ =
+        std::unique_ptr<z_stream, ZStreamDeflateDeleter>(new z_stream{});
+    int ret =
+        deflateInit2(compress_stream_.get(), Z_DEFAULT_COMPRESSION, Z_DEFLATED,
+                    MAX_WBITS, MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
+    if (ret != Z_OK) {
+      LOG_ERROR("deflateInit2 failed: {}", zError(ret));
+      compress_stream_.reset();
+    }
+  }
+  if ((modes & Mode::kDecompress) != Mode::None) {
+
+    enable_decompress_ = true;
+    decompress_stream_ =
+        std::unique_ptr<z_stream, ZStreamInflateDeleter>(new z_stream{});
+    int ret = inflateInit2(decompress_stream_.get(), MAX_WBITS);
+    if (ret != Z_OK) {
+      LOG_ERROR("inflateInit2 failed: {}", zError(ret));
+      decompress_stream_.reset();
+    }
+  }
+}
+
+size_t ZlibCompressor::Compress(const void* input, size_t input_size,
                                  void* output, size_t output_size) {
   if (!compress_stream_) {
     return 0;
@@ -35,11 +61,11 @@ size_t ZlibCompression::Compress(const void* input, size_t input_size,
   return output_size - compress_stream_->avail_out;
 }
 
-size_t ZlibCompression::CompressBound(size_t input_size) {
+size_t ZlibCompressor::CompressBound(size_t input_size) {
   return deflateBound(compress_stream_.get(), input_size);
 }
 
-std::string ZlibCompression::Decompress(const void* input, size_t input_size) {
+std::string ZlibCompressor::Decompress(const void* input, size_t input_size) {
   std::string output;
   output.resize(input_size * 4);
 
@@ -73,31 +99,21 @@ std::string ZlibCompression::Decompress(const void* input, size_t input_size) {
   return output;
 }
 
-void ZlibCompression::ResetStream() {
-  ResetCompressStream();
-  ResetDecompressStream();
-}
-
-void ZlibCompression::ResetCompressStream() {
-  // 删除旧的，创建新的
-  compress_stream_ =
-      std::unique_ptr<z_stream, ZStreamDeflateDeleter>(new z_stream{});
-  int ret =
-      deflateInit2(compress_stream_.get(), Z_DEFAULT_COMPRESSION, Z_DEFLATED,
-                   MAX_WBITS, MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
-  if (ret != Z_OK) {
-    LOG_ERROR("deflateInit2 failed: {}", zError(ret));
-    compress_stream_.reset();
+void ZlibCompressor::ResetCompress() {
+  if (enable_compress_) {
+    int ret = deflateReset(compress_stream_.get());
+    if (ret != Z_OK) {
+      LOG_ERROR("deflateReset failed: {}", ret);
+    }
   }
 }
 
-void ZlibCompression::ResetDecompressStream() {
-  decompress_stream_ =
-      std::unique_ptr<z_stream, ZStreamInflateDeleter>(new z_stream{});
-  int ret = inflateInit2(decompress_stream_.get(), MAX_WBITS);
-  if (ret != Z_OK) {
-    LOG_ERROR("inflateInit2 failed: {}", zError(ret));
-    decompress_stream_.reset();
+void ZlibCompressor::ResetDecompress() {
+  if (enable_decompress_) {
+    int ret = inflateReset(decompress_stream_.get());
+    if (ret != Z_OK) {
+      LOG_ERROR("inflateReset failed: {}", ret);
+    }
   }
 }
 

@@ -46,3 +46,5 @@ class Context {
 
 #define POST_REPEATED_TASK(tag, task, delay, repeat_counts) \
   EXECUTOR->PostRepeatedTask(tag, task, delay, repeat_counts)
+
+#define CANCEL_REPEATED_TASK(id) EXECUTOR->CancelRepeatedTask(id)

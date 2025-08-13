@@ -20,27 +20,36 @@ class AesGcmCrypter final : public Crypter {
    */
   explicit AesGcmCrypter(CryptoBuffer key);
 
-  /**
-   * @brief 加密数据。
-   * @param plaintext 要加密的明文。
-   * @param associated_data (可选) 关联数据。
-   * @return 成功则返回包含 [IV][密文][Tag]
-   * 的CryptoBuffer，失败则返回std::nullopt。
-   */
-  std::optional<CryptoBuffer> Encrypt(
-      const CryptoBuffer& plaintext,
-      const CryptoBuffer& associated_data = {}) const override;
+  // 加密输出：[IV][密文][Tag] 返回加密数据的长度
+  size_t Encrypt(const unsigned char* plaintext, size_t plaintext_size,
+                 unsigned char* output_blob,
+                 const CryptoBuffer& associated_data = {}) const override;
 
-  /**
-   * @brief 解密数据。
-   * @param ciphertext 由Encrypt()函数生成的加密数据。
-   * @param associated_data (可选) 与加密时使用的关联数据必须完全相同。
-   * @return 成功则返回解密后的明文，如果认证失败或出错则返回std::nullopt。
-   */
-  std::optional<CryptoBuffer> Decrypt(
-      const CryptoBuffer& ciphertext,
-      const CryptoBuffer& associated_data = {}) const override;
+  size_t Decrypt(const unsigned char* ciphertext_blob, size_t blob_size,
+                 unsigned char* plaintext,
+                 const CryptoBuffer& associated_data = {}) const override;
 
+  CryptoBuffer Encrypt(const CryptoBuffer& plaintext,
+                       const CryptoBuffer& associated_data = {}) const override;
+
+  CryptoBuffer Decrypt(const CryptoBuffer& ciphertext_blob,
+                       const CryptoBuffer& associated_data = {}) const override;
+
+  CryptoBuffer Decrypt(const unsigned char* ciphertext_blob, size_t blob_size,
+                       const CryptoBuffer& associated_data = {}) const override;
+
+  static constexpr size_t GetEncryptedSize(size_t plaintext_size) {
+    return plaintext_size + IV_SIZE + TAG_SIZE;
+  }
+
+  static constexpr size_t GetDecryptedSize(size_t blob_size) {
+    if (blob_size < IV_SIZE + TAG_SIZE) {
+      return 0;
+    }
+    return blob_size - IV_SIZE - TAG_SIZE;
+  }
+
+ public:
   // AES-128-GCM的常量定义
   static constexpr size_t KEY_SIZE = 16;
   static constexpr size_t IV_SIZE = 12;  // GCM模式推荐的IV长度

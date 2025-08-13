@@ -49,7 +49,7 @@ class MmapAux {
 
   static size_t GetAlignedCapacity_(size_t size);
 
-  void CheckAndExpand(size_t new_size);
+  void CheckAndExpand_(size_t new_size);
 
  private:
   fpath path_;

@@ -28,13 +28,15 @@ struct ZStreamInflateDeleter {
   }
 };
 
-class ZlibCompression final : public Compression {
+class ZlibCompressor final : public Compressor {
  public:
-  ZlibCompression();
-  ~ZlibCompression() override = default;
+  ZlibCompressor() = default;
+  ~ZlibCompressor() override = default;
 
-  ZlibCompression(ZlibCompression&& other) = default;
-  ZlibCompression& operator=(ZlibCompression&& other) = default;
+  ZlibCompressor(ZlibCompressor&& other) = default;
+  ZlibCompressor& operator=(ZlibCompressor&& other) = default;
+
+  void Init(Mode modes) override;
 
   // 返回压缩后的大小
   size_t Compress(const void* input, size_t input_size, void* output,
@@ -45,13 +47,13 @@ class ZlibCompression final : public Compression {
 
   std::string Decompress(const void* data, size_t size) override;
 
-  void ResetStream() override;
+  void ResetCompress() override;
 
-  void ResetCompressStream();
-
-  void ResetDecompressStream();
+  void ResetDecompress() override;
 
  private:
+  bool enable_compress_{false};
+  bool enable_decompress_{false};
   std::unique_ptr<z_stream, ZStreamDeflateDeleter> compress_stream_;
   std::unique_ptr<z_stream, ZStreamInflateDeleter> decompress_stream_;
 };
