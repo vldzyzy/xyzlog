@@ -48,7 +48,7 @@ size_t ZstdCompressor::FinishCompress(void* output) {
   do {
     char output_chunk[kFinalChunkSize];
     ZSTD_outBuffer out = {output_chunk, sizeof(output_chunk), 0};
-    size_t ret = ZSTD_compressStream2(compress_ctx_.get(), &out, &in, ZSTD_e_end);
+    ret = ZSTD_compressStream2(compress_ctx_.get(), &out, &in, ZSTD_e_end);
     if (ZSTD_isError(ret)) {
       LOG_ERROR("ZSTD_compressStream2 failed: {}", ZSTD_getErrorName(ret));
       return ret;

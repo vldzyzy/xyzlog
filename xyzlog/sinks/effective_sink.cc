@@ -103,15 +103,15 @@ void EffectiveSink::Log(const LogMsg& msg) {
     if (primary_cache_->Size() == crypto::EcdhKey::kPublicKeySize) {
       compressor_->ResetCompress();
     }
-    compressed_buf_.reserve(compressor_->CompressBound(buf.size()));
+    compressed_buf_.resize(compressor_->CompressBound(buf.size()));
     auto compressed_size =
         compressor_->Compress(buf.data(), buf.size(), compressed_buf_.data(),
-                              compressed_buf_.capacity());
+                              compressed_buf_.size());
     if (compressed_size == 0) {
       LOG_ERROR("EffectiveSink::Log: compress failed");
       return;
     }
-    encryped_buf_.reserve(
+    encryped_buf_.resize(
         crypto::AesGcmCrypter::GetEncryptedSize(compressed_size));
     auto encryped_size = crypter_->Encrypt(
         compressed_buf_.data(), compressed_size, encryped_buf_.data());
