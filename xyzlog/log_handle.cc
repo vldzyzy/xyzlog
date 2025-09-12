@@ -1,6 +1,7 @@
 #include "log_handle.h"
 
 #include "sinks/sink.h"
+#include "sinks/effective_sink.h"
 #include <iterator>
 
 
@@ -29,6 +30,17 @@ void LogHandle::Log_(LogLevel level, SourceLocation loc, fmt::string_view fmt, f
 void LogHandle::Flush() {
   for (auto& sink : sinks_) {
     sink->Flush();
+  }
+}
+
+void LogHandle::FlushWithSync() {
+  for (auto& sink : sinks_) {
+    // 尝试转换为EffectiveSink并调用FlushWithSync
+    if (auto effective_sink = std::dynamic_pointer_cast<EffectiveSink>(sink)) {
+      effective_sink->FlushWithSync();
+    } else {
+      sink->Flush();
+    }
   }
 }
 

@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include "compress/zstd_compress.h"
+#include "compress/zlib_compress.h"
 #include "crypto/aes_crypter.h"
 #include "crypto/kdf.h"
 #include "internal_log.h"
@@ -20,6 +21,7 @@ LogDecoder::LogDecoder(const std::vector<unsigned char>& server_private_key,
   formatter_ = std::make_unique<SimpleFormatter>();
   formatter_->SetPattern("[%l][%D:%M][%p:%t][%F:%f:%#]%v");
   decompressor_ = std::make_unique<compress::ZstdCompressor>();
+  // decompressor_ = std::make_unique<compress::ZlibCompressor>();
   decompressor_->Init(compress::Mode::kDecompress);
 }
 

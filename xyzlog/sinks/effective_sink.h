@@ -60,6 +60,8 @@ class EffectiveSink final : public LogSink {
 
   void Flush() override;
 
+  void FlushWithSync();
+
  private:
   void SwapCache_();
 

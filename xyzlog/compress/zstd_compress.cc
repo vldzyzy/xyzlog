@@ -67,9 +67,8 @@ std::string ZstdCompressor::Decompress(const void* input, size_t input_size) {
     return {};
   }
 
-  // 初始输出缓冲大小：ZSTD_DStreamOutSize() 通常为 128KB（zstd 推荐输出块大小）
-  std::string output(ZSTD_DStreamOutSize() * 20, '\0');
-
+  std::string output(input_size * 4, '\0');
+  
   ZSTD_inBuffer in = {input, input_size, 0};
 
   size_t ret;

@@ -4,6 +4,7 @@
 #include <fmt/core.h>
 
 #include "compress/zstd_compress.h"
+#include "compress/zlib_compress.h"
 #include "context/context.h"
 #include "crypto/aes_crypter.h"
 #include "crypto/kdf.h"
@@ -52,6 +53,7 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
   // LOG_DEBUG("加密密钥： {}", crypto::BinToHex(derived_shared_secret));
 
   compressor_ = std::make_unique<compress::ZstdCompressor>();
+  // compressor_ = std::make_unique<compress::ZlibCompressor>();
   compressor_->Init(compress::Mode::kCompress);
 
   primary_cache_ = std::make_unique<MmapAux>(log_directory_ / "primary_cache");
@@ -145,6 +147,14 @@ void EffectiveSink::Flush() {
   }
   PostCacheToFile_();
   WAIT_TASK_IDLE(task_runner_);
+}
+
+void EffectiveSink::FlushWithSync() {
+  Flush();
+  // 强制将数据同步到磁盘
+  if (ofs_.is_open()) {
+    ofs_.flush();
+  }
 }
 
 void EffectiveSink::SwapCache_() {

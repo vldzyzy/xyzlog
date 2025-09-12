@@ -45,6 +45,8 @@ class LogHandle {
 
   void Flush();
 
+  void FlushWithSync();
+
  private:
   void Log_(LogLevel level, SourceLocation loc, fmt::string_view fmt, fmt::format_args args);
 
