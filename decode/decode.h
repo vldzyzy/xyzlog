@@ -1,5 +1,6 @@
 #include <filesystem>
 #include <memory>
+#include <optional>
 
 #include "decode_formatter.h"
 #include "sinks/effective_sink.h"

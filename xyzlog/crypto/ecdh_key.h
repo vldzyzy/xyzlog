@@ -1,7 +1,4 @@
 #pragma once
-#include <openssl/evp.h>
-
-#include <optional>
 
 #include "crypto_common.h"
 
@@ -16,9 +13,11 @@ class EcdhKey {
   // 从已有密钥对初始化
   EcdhKey(const CryptoBuffer& private_key, const CryptoBuffer& public_key);
 
+  ~EcdhKey();
+
   // 禁用拷贝，允许移动
-  EcdhKey(EcdhKey&&) noexcept = default;
-  EcdhKey& operator=(EcdhKey&&) noexcept = default;
+  EcdhKey(EcdhKey&&) noexcept;
+  EcdhKey& operator=(EcdhKey&&) noexcept;
 
   // 导出公钥
   CryptoBuffer ExportPublicKey() const;
@@ -33,8 +32,8 @@ class EcdhKey {
   static constexpr size_t kPrivateKeySize = 32;
 
  private:
-  std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> pkey_{nullptr,
-                                                            &EVP_PKEY_free};
+  class EvpPKeyImpl;
+  std::unique_ptr<EvpPKeyImpl> pimpl_; 
 };
 
 }  // namespace crypto

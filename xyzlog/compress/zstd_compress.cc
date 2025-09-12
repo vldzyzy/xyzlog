@@ -41,14 +41,34 @@ size_t ZstdCompressor::Compress(const void* input, size_t input_size,
   return out.pos;
 }
 
+size_t ZstdCompressor::FinishCompress(void* output) {
+  ZSTD_inBuffer in = {nullptr, 0, 0};
+  size_t ret;
+  constexpr size_t kFinalChunkSize = 7;
+  do {
+    char output_chunk[kFinalChunkSize];
+    ZSTD_outBuffer out = {output_chunk, sizeof(output_chunk), 0};
+    ret = ZSTD_compressStream2(compress_ctx_.get(), &out, &in, ZSTD_e_end);
+    if (ZSTD_isError(ret)) {
+      LOG_ERROR("ZSTD_compressStream2 failed: {}", ZSTD_getErrorName(ret));
+      return ret;
+    }
+    if (out.pos > 0) {
+      memcpy(output, out.dst, out.pos);
+      output = static_cast<char*>(output) + out.pos;
+    }
+  } while (ret != 0);
+  return 0; // 成功
+}
+
+
 std::string ZstdCompressor::Decompress(const void* input, size_t input_size) {
   if (input_size == 0) {
     return {};
   }
 
-  // 初始输出缓冲大小：ZSTD_DStreamOutSize() 通常为 128KB（zstd 推荐输出块大小）
-  std::string output(ZSTD_DStreamOutSize() * 20, '\0');
-
+  std::string output(input_size * 4, '\0');
+  
   ZSTD_inBuffer in = {input, input_size, 0};
 
   size_t ret;

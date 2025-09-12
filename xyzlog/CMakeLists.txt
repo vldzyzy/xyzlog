@@ -29,15 +29,16 @@ add_library(xyzlog::xyzlog ALIAS xyzlog)
 find_package(ZLIB REQUIRED)
 find_package(zstd CONFIG REQUIRED)
 find_package(OpenSSL REQUIRED)
-find_package(fmt CONFIG REQUIRED)
 
-target_link_libraries(xyzlog PRIVATE
-    project_options
+target_link_libraries(xyzlog 
+PRIVATE
+    xyzlog_private_options
     ZLIB::ZLIB
     zstd::libzstd
     OpenSSL::Crypto
-    fmt::fmt
     xyzlog::proto
+PUBLIC
+    xyzlog_interface
 )
 
 target_include_directories(xyzlog PRIVATE 

@@ -1,29 +1,43 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(xyzlog VERSION 1.0.0.0 LANGUAGES CXX C)
 
-add_library(project_options INTERFACE)
-target_compile_features(project_options INTERFACE cxx_std_17 c_std_11)
+# 公共接口库
+add_library(xyzlog_interface INTERFACE)
+target_compile_features(xyzlog_interface INTERFACE cxx_std_17 c_std_11)
+if(MSVC)
+    target_compile_options(xyzlog_interface INTERFACE /utf-8)
+endif()
 
 option(ENABLE_LOGGING "Enable logging" ON)
 if(ENABLE_LOGGING)
-    target_compile_definitions(project_options INTERFACE ENABLE_LOGGING)
+    target_compile_definitions(xyzlog_interface INTERFACE ENABLE_LOGGING)
 endif()
 
+find_package(fmt CONFIG REQUIRED)
+target_link_libraries(xyzlog_interface INTERFACE fmt::fmt)
+
+add_library(xyzlog_private_options INTERFACE)
+
 if(MSVC)
-    target_compile_options(project_options INTERFACE
-        /MP
-        $<$<CONFIG:Release>:/Zi>
-        /utf-8
-    )
-    target_link_libraries(project_options INTERFACE Kernel32)
+    target_compile_options(xyzlog_private_options INTERFACE /MP $<$<CONFIG:Release>:/Zi>)
+    target_link_libraries(xyzlog_private_options INTERFACE Kernel32)
 else()
-    target_compile_options(project_options INTERFACE -fPIC)
+    target_compile_options(xyzlog_private_options INTERFACE -fPIC)
     find_package(Threads REQUIRED)
-    target_link_libraries(project_options INTERFACE Threads::Threads)
+    target_link_libraries(xyzlog_private_options INTERFACE Threads::Threads)
+endif()
+
+option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
+if(ENABLE_ASAN)
+    if(MSVC)
+        target_compile_options(xyzlog_private_options INTERFACE /fsanitize=address)
+    else()
+        target_compile_options(xyzlog_private_options INTERFACE -fsanitize=address)
+        target_link_options(xyzlog_private_options INTERFACE -fsanitize=address)
+    endif()
 endif()
 
 find_package(protobuf CONFIG REQUIRED)
-
 add_library(proto STATIC "") 
 add_library(xyzlog::proto ALIAS proto)
 
@@ -38,12 +52,15 @@ target_include_directories(proto PUBLIC
     $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/generated_protobuf>
 )
 
-target_link_libraries(proto PUBLIC 
-    protobuf::libprotobuf
+target_link_libraries(proto
+    PRIVATE
+        xyzlog_private_options
+    PUBLIC
+        protobuf::libprotobuf
 )
 
 
 add_subdirectory(xyzlog)
-add_subdirectory(test)
-add_subdirectory(ceshi)
 add_subdirectory(decode)
+add_subdirectory(tests)
+add_subdirectory(bench)

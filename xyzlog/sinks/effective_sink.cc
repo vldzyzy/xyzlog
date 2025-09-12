@@ -4,6 +4,7 @@
 #include <fmt/core.h>
 
 #include "compress/zstd_compress.h"
+#include "compress/zlib_compress.h"
 #include "context/context.h"
 #include "crypto/aes_crypter.h"
 #include "crypto/kdf.h"
@@ -24,9 +25,9 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
                              std::chrono::seconds clean_interval,
                              kilobytes single_file_size,
                              kilobytes total_file_size)
-    : log_directory_(directory),
-      log_filename_prefix_(filename_prefix),
-      server_pub_key_(server_pub_key),
+    : log_directory_(std::move(directory)),
+      log_filename_prefix_(std::move(filename_prefix)),
+      server_pub_key_(std::move(server_pub_key)),
       clean_interval_(clean_interval),
       single_file_size_(single_file_size),
       total_file_size_(total_file_size) {
@@ -52,6 +53,7 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
   // LOG_DEBUG("加密密钥： {}", crypto::BinToHex(derived_shared_secret));
 
   compressor_ = std::make_unique<compress::ZstdCompressor>();
+  // compressor_ = std::make_unique<compress::ZlibCompressor>();
   compressor_->Init(compress::Mode::kCompress);
 
   primary_cache_ = std::make_unique<MmapAux>(log_directory_ / "primary_cache");
@@ -77,6 +79,7 @@ EffectiveSink::EffectiveSink(fs::path directory, std::string filename_prefix,
   // 运行到这里，之前的缓存已经全部写入了，并携带正确公钥。开始设置新的公钥。
   primary_cache_->Clear();
   secondary_cache_->Clear();
+  // 公钥存储在缓存头部
   primary_cache_->Push(client_pub_key_.data(), client_pub_key_.size());
   secondary_cache_->Push(client_pub_key_.data(), client_pub_key_.size());
 
@@ -102,15 +105,15 @@ void EffectiveSink::Log(const LogMsg& msg) {
     if (primary_cache_->Size() == crypto::EcdhKey::kPublicKeySize) {
       compressor_->ResetCompress();
     }
-    compressed_buf_.reserve(compressor_->CompressBound(buf.size()));
+    compressed_buf_.resize(compressor_->CompressBound(buf.size()));
     auto compressed_size =
         compressor_->Compress(buf.data(), buf.size(), compressed_buf_.data(),
-                              compressed_buf_.capacity());
+                              compressed_buf_.size());
     if (compressed_size == 0) {
       LOG_ERROR("EffectiveSink::Log: compress failed");
       return;
     }
-    encryped_buf_.reserve(
+    encryped_buf_.resize(
         crypto::AesGcmCrypter::GetEncryptedSize(compressed_size));
     auto encryped_size = crypter_->Encrypt(
         compressed_buf_.data(), compressed_size, encryped_buf_.data());
@@ -144,6 +147,14 @@ void EffectiveSink::Flush() {
   }
   PostCacheToFile_();
   WAIT_TASK_IDLE(task_runner_);
+}
+
+void EffectiveSink::FlushWithSync() {
+  Flush();
+  // 强制将数据同步到磁盘
+  if (ofs_.is_open()) {
+    ofs_.flush();
+  }
 }
 
 void EffectiveSink::SwapCache_() {

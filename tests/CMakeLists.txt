@@ -10,7 +10,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_mmap test_mmap.cc)
 
 # target_link_libraries(test_mmap PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -29,7 +29,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_defer test_defer.cc)
 
 # target_link_libraries(test_defer PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -48,7 +48,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_space test_space.cc)
 
 # target_link_libraries(test_space PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -67,7 +67,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_context test_context.cc)
 
 # target_link_libraries(test_context PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -86,7 +86,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_compress test_compress.cc)
 
 # target_link_libraries(test_compress PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -106,7 +106,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_crypto test_crypto.cc)
 
 # target_link_libraries(test_crypto PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -125,7 +125,7 @@ find_package(GTest CONFIG REQUIRED)
 # add_executable(test_protobuf test_protobuf.cc)
 
 # target_link_libraries(test_protobuf PRIVATE
-#     project_options
+#     xyzlog_private_options
 #     xyzlog::xyzlog
 #     GTest::gtest
 #     GTest::gtest_main
@@ -146,7 +146,7 @@ set(DECODE_SRC ${PROJECT_SOURCE_DIR}/decode/decode.cc ${PROJECT_SOURCE_DIR}/deco
 add_executable(test_effectivesink_decode test_effectivesink_decode.cc ${DECODE_SRC})
 
 target_link_libraries(test_effectivesink_decode PRIVATE
-    project_options
+    xyzlog_private_options
     xyzlog::xyzlog
     GTest::gtest
     GTest::gtest_main
