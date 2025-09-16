@@ -26,6 +26,8 @@ void EffectiveFormatter::Format(const LogMsg& msg, MemoryBuf* dest) {
                        msg.location.func_name.size());
   msg_pb.set_log_info(msg.message.data(), msg.message.size());
 
+  std::string serialized;
   msg_pb.SerializeToString(dest);
+  dest->append(serialized);
 }
 }  // namespace xyzlog
