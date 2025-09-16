@@ -92,7 +92,7 @@ int main() {
     benchmarkMultiThreadedLogging();
 
     // 4. 压缩率测试
-    benchmarkCompressionRatio();
+    // benchmarkCompressionRatio();
 
     EXT_LOG_FLUSH();
 
@@ -202,6 +202,16 @@ void benchmarkDifferentMessageSizes() {
     end = std::chrono::high_resolution_clock::now();
     duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
     fmt::print("中消息(200字节): {} 条, 耗时: {} ms, 速度: {:.2f} 条/秒\n", log_count, duration, log_count / (duration / 1000.0));
+
+    // 测试中大消息(500字节左右)
+    start = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < log_count; ++i) {
+        std::string msg = GenerateRealisticLogMessageWithSize(i, 500);
+        EXT_LOG_INFO("{}", msg);
+    }
+    end = std::chrono::high_resolution_clock::now();
+    duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    fmt::print("中大消息(500字节): {} 条, 耗时: {} ms, 速度: {:.2f} 条/秒\n", log_count, duration, log_count / (duration / 1000.0));
 
     // 测试大消息(1KB左右)
     start = std::chrono::high_resolution_clock::now();
