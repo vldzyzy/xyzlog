@@ -2,9 +2,10 @@
   "version": 8,
   "configurePresets": [
     {
-      "name": "win-base",
-      "hidden": true,
+      "name": "windows",
+      "displayName": "Windows",
       "generator": "Visual Studio 17 2022",
+      "binaryDir": "${sourceDir}/build/windows",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
         "ENABLE_ASAN": "OFF",
@@ -21,24 +22,6 @@
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
         "ENABLE_ASAN": "OFF",
         "ENABLE_LOGGING": "ON"
-      }
-    },
-    {
-      "name": "win-debug",
-      "displayName": "Windows Debug",
-      "inherits": "win-base",
-      "binaryDir": "${sourceDir}/build/win-debug",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "win-release",
-      "displayName": "Windows Release",
-      "inherits": "win-base",
-      "binaryDir": "${sourceDir}/build/win-release",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
@@ -63,13 +46,18 @@
   "buildPresets": [
       {
         "name": "win-debug",
-        "configurePreset": "win-debug",
+        "configurePreset": "windows",
         "configuration": "Debug"
       },
       {
         "name": "win-release",
-        "configurePreset": "win-release",
+        "configurePreset": "windows",
         "configuration": "Release"
+      },
+      {
+        "name": "win-relwithdebinfo",
+        "configurePreset": "windows",
+        "configuration": "RelWithDebInfo"
       },
       {
         "name": "linux-debug",

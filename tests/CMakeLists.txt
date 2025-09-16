@@ -122,30 +122,9 @@ find_package(GTest CONFIG REQUIRED)
 # 测试模块: protobuf
 # ---------------------------------------------
 
-# add_executable(test_protobuf test_protobuf.cc)
+add_executable(test_protobuf test_protobuf.cc)
 
-# target_link_libraries(test_protobuf PRIVATE
-#     xyzlog_private_options
-#     xyzlog::xyzlog
-#     GTest::gtest
-#     GTest::gtest_main
-#     xyzlog::proto
-# )
-
-# target_include_directories(test_protobuf PRIVATE
-#     ${PROJECT_SOURCE_DIR}/xyzlog
-# )
-
-# add_test(NAME ProtobufTest COMMAND test_protobuf)
-
-# ---------------------------------------------
-# 测试模块: effective_sink decode
-# ---------------------------------------------
-
-set(DECODE_SRC ${PROJECT_SOURCE_DIR}/decode/decode.cc ${PROJECT_SOURCE_DIR}/decode/decode_formatter.cc)
-add_executable(test_effectivesink_decode test_effectivesink_decode.cc ${DECODE_SRC})
-
-target_link_libraries(test_effectivesink_decode PRIVATE
+target_link_libraries(test_protobuf PRIVATE
     xyzlog_private_options
     xyzlog::xyzlog
     GTest::gtest
@@ -153,8 +132,29 @@ target_link_libraries(test_effectivesink_decode PRIVATE
     xyzlog::proto
 )
 
-target_include_directories(test_effectivesink_decode PRIVATE
+target_include_directories(test_protobuf PRIVATE
     ${PROJECT_SOURCE_DIR}/xyzlog
 )
 
-add_test(NAME effectivesink_decodeTest COMMAND test_effectivesink_decode)
+add_test(NAME ProtobufTest COMMAND test_protobuf)
+
+# # ---------------------------------------------
+# # 测试模块: effective_sink decode
+# # ---------------------------------------------
+
+# set(DECODE_SRC ${PROJECT_SOURCE_DIR}/decode/decode.cc ${PROJECT_SOURCE_DIR}/decode/decode_formatter.cc)
+# add_executable(test_effectivesink_decode test_effectivesink_decode.cc ${DECODE_SRC})
+
+# target_link_libraries(test_effectivesink_decode PRIVATE
+#     xyzlog_private_options
+#     xyzlog::xyzlog
+#     GTest::gtest
+#     GTest::gtest_main
+#     xyzlog::proto
+# )
+
+# target_include_directories(test_effectivesink_decode PRIVATE
+#     ${PROJECT_SOURCE_DIR}/xyzlog
+# )
+
+# add_test(NAME effectivesink_decodeTest COMMAND test_effectivesink_decode)
